@@ -9,6 +9,24 @@
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <SelfContained>false</SelfContained>
     </PropertyGroup>
+
+    <PropertyGroup>
+        <Authors>ONE WARE GmbH</Authors>
+        <Description>GHDL extension for OneWare Studio: analyze, simulate and synthesize VHDL with GHDL.</Description>
+        <PackageTags>oneware;oneware-studio;ghdl;vhdl;simulation;fpga;hdl</PackageTags>
+        <PackageIcon>package-icon.png</PackageIcon>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/one-ware/OneWare.GhdlExtension</PackageProjectUrl>
+        <PackageReleaseNotes>https://github.com/one-ware/OneWare.GhdlExtension/releases</PackageReleaseNotes>
+        <RepositoryUrl>https://github.com/one-ware/OneWare.GhdlExtension</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="..\..\package-icon.png" Pack="true" PackagePath="/" Visible="false" />
+        <None Include="..\..\README.md" Pack="true" PackagePath="/" Visible="false" />
+    </ItemGroup>
     
     <ItemGroup>
         <PackageReference Include="OneWare.Essentials" Version="1.0.32.1" Private="false" ExcludeAssets="runtime;Native" />
