@@ -201,6 +201,15 @@
           "target": "all"
         }
       ]
+    },
+    {
+      "version": "1.1.0",
+      "minStudioVersion": "2027.1.0",
+      "targets": [
+        {
+          "target": "all"
+        }
+      ]
     }
   ]
 }

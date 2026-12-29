@@ -1,0 +1,6 @@
+<Project>
+    <PropertyGroup>
+        <!-- OneWare checkout to build and run against -->
+        <OneWareSourcePath>$(MSBuildThisFileDirectory)../OneWare</OneWareSourcePath>
+    </PropertyGroup>
+</Project>

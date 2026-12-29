@@ -334,9 +334,12 @@ public class GhdlExtensionModule : OneWareModuleBase
 
         serviceProvider.Resolve<IPackageService>().RegisterPackage(GhdlPackage);
 
-        serviceProvider.Resolve<ISettingsService>().RegisterTitledFilePath("Simulator", "GHDL", GhdlPathSetting,
-            "GHDL Path", "Path for GHDL executable", "",
-            null, serviceProvider.Resolve<IPaths>().NativeToolsDirectory, File.Exists);
+        serviceProvider.Resolve<ISettingsService>().RegisterSetting("Simulator", "GHDL", GhdlPathSetting,
+            new FilePathSetting("GHDL Path", "", null, serviceProvider.Resolve<IPaths>().NativeToolsDirectory,
+                File.Exists, PlatformHelper.ExeFile)
+            {
+                HoverDescription = "Path for GHDL executable"
+            });
 
         var ghdlService = serviceProvider.Resolve<GhdlService>();
         
@@ -437,7 +440,7 @@ public class GhdlExtensionModule : OneWareModuleBase
             }
         }));
         
-        toolService.Register(new ToolContext("ghdl", "Synth Tool", "ghdl"));
+        toolService.Register(new ToolContext("ghdl", "Synth Tool", GhdlService.ToolName));
 
         serviceProvider.Resolve<IProjectExplorerService>().RegisterConstructContextMenu(((list, models) =>
         {

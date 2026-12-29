@@ -1,0 +1,9 @@
+<Project>
+    <!--
+        Build against a local OneWare checkout instead of the NuGet packages: copy OneWare.local.props.example to
+        OneWare.local.props (git-ignored). The OneWare version of the packages is pinned in global.json.
+    -->
+    <Import Project="OneWare.local.props" Condition="Exists('$(MSBuildThisFileDirectory)OneWare.local.props')"/>
+    <Import Project="$(OneWareSourcePath)/src/OneWare.Plugin.Sdk/Sdk/Sdk.props" Condition="'$(OneWareSourcePath)' != ''"/>
+    <Import Project="Sdk.props" Sdk="OneWare.Plugin.Sdk" Condition="'$(OneWareSourcePath)' == ''"/>
+</Project>

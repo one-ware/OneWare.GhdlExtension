@@ -1,7 +1,16 @@
 <Solution>
+  <Folder Name="/Actions/">
+    <File Path=".github/workflows/publish-nuget.yml" />
+    <File Path=".github/workflows/publish.yml" />
+    <File Path=".github/workflows/test.yml" />
+  </Folder>
   <Folder Name="/Properties/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
     <File Path="Extension.md" />
+    <File Path="global.json" />
     <File Path="oneware-extension.json" />
+    <File Path="OneWare.local.props.example" />
   </Folder>
   <Project Path="src/OneWare.GhdlExtension/OneWare.GhdlExtension.csproj" />
 </Solution>

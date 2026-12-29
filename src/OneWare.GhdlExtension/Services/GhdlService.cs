@@ -17,6 +17,8 @@ namespace OneWare.GhdlExtension.Services;
 
 public class GhdlService
 {
+    public const string ToolName = "ghdl";
+
     private readonly ILogger _logger;
     private readonly IMainDockService _dockService;
     private readonly IPackageService _packageService;
@@ -84,8 +86,12 @@ public class GhdlService
         StringBuilder stdoutBuilder = new StringBuilder();
         StringBuilder stderrBuilder = new StringBuilder();
         
-        var command = ToolCommand.FromShellParams(_path, arguments, workingDirectory,
-            status, state, showTimer, x =>
+        var command = _toolExecutionDispatcherService.CreateToolCommandBuilder(ToolName)
+            .WithExecutable(_path)
+            .WithWorkingDirectory(workingDirectory)
+            .WithStatus(status, state)
+            .WithTimer(showTimer)
+            .WithOutputHandler(x =>
             {
                 if (x.StartsWith("ghdl:error:"))
                 {
@@ -96,7 +102,8 @@ public class GhdlService
                 _outputService.WriteLine(x);
                 stdoutBuilder.AppendLine(x);
                 return true;
-            }, x =>
+            })
+            .WithErrorHandler(x =>
             {
                 if (x.StartsWith("ghdl:error:"))
                 {
@@ -107,7 +114,9 @@ public class GhdlService
                 _logger.Warning(x);
                 stderrBuilder.AppendLine(x);
                 return true;
-            });
+            })
+            .AddRange(arguments)
+            .Build();
 
         var (success, _) = await _toolExecutionDispatcherService.ExecuteAsync(command);
         return (success, stdoutBuilder.ToString(), stderrBuilder.ToString());
@@ -207,11 +216,11 @@ public class GhdlService
 
         List<string> ghdlMakeArguments = ["-m"];
         ghdlMakeArguments.AddRange(ghdlOptions);
-        ghdlMakeArguments.Add($"{GetLibraryPrefixForToplevel(root)}{top}");
+        ghdlMakeArguments.Add($"{GetLibraryPrefix(root, top)}{top}");
 
         List<string> ghdlElaborateArguments = ["-e"];
         ghdlElaborateArguments.AddRange(ghdlOptions);
-        ghdlElaborateArguments.Add($"{GetLibraryPrefixForToplevel(root)}{top}");
+        ghdlElaborateArguments.Add($"{GetLibraryPrefix(root, top)}{top}");
 
         var initFiles = await ExecuteGhdlAsync(ghdlInitArguments, workingDirectory,
             "GHDL Init...",
@@ -255,7 +264,7 @@ public class GhdlService
         return true;
     }
 
-    private async Task<bool> ImportLibraryAsync(UniversalFpgaProjectRoot root, TestBenchContext context, string libname,
+    private async Task<bool> ImportLibraryAsync(UniversalFpgaProjectRoot root, TestBenchContext? context, string libname,
         string workingDirectory, List<string> ghdlOptions)
     {
 
@@ -285,7 +294,7 @@ public class GhdlService
         return initFiles.success;
     }
 
-    private async Task<bool> MakeLibraryAsync(UniversalFpgaProjectRoot root, TestBenchContext context, string libname,
+    private async Task<bool> MakeLibraryAsync(UniversalFpgaProjectRoot root, TestBenchContext? context, string libname,
         string workingDirectory, List<string> ghdlOptions)
     {
         if (root.TopEntity == null)
@@ -300,7 +309,7 @@ public class GhdlService
         List<string> ghdlMakeArguments = ["-m"];
         ghdlMakeArguments.AddRange(ghdlOptions);
         ghdlMakeArguments.Add($"--work={libname}");
-        ghdlMakeArguments.Add($"{GetLibraryPrefixForToplevel(root)}{top}");
+        ghdlMakeArguments.Add($"{GetLibraryPrefix(root, top)}{top}");
 
         var make = await ExecuteGhdlAsync(ghdlMakeArguments, workingDirectory,
             $"Running GHDL Make for library {libname}...", AppState.Loading, true);
@@ -338,32 +347,14 @@ public class GhdlService
         return ret;
     }
 
-    private string GetLibraryPrefixForToplevel(UniversalFpgaProjectRoot root)
+    /// <summary>
+    ///     Returns the library that contains <paramref name="top" /> as prefix, or an empty string.
+    /// </summary>
+    private static string GetLibraryPrefix(UniversalFpgaProjectRoot root, string top)
     {
-        IEnumerable<string>? libnames = root.Properties.GetStringArray("GHDL_Libraries");
-
-        if (libnames is null)
+        foreach (var libname in root.Properties.GetStringArray("GHDL_Libraries") ?? [])
         {
-            return "";
-        }
-
-        if (root.TopEntity == null)
-        {
-            _logger.Error("No toplevel entity has been set");
-
-            return "";
-        }
-
-        string top = root.TopEntity;
-
-        foreach (string libname in libnames)
-        {
-            IEnumerable<string>? libfiles = root.Properties.GetStringArray($"GHDL-LIB_{libname}")?.ToArray();
-
-            if (libfiles is null || !libfiles.Any())
-            {
-                continue;
-            }
+            var libfiles = root.Properties.GetStringArray($"GHDL-LIB_{libname}") ?? [];
 
             if (libfiles.Any(f => string.Equals(Path.GetFileNameWithoutExtension(f), top, StringComparison.OrdinalIgnoreCase)))
             {
@@ -420,7 +411,7 @@ public class GhdlService
                 $"-o={Path.Combine(outputDirectory, top)}{extension}");
         }
 
-        ghdlSynthArguments.Add($"{GetLibraryPrefixForToplevel(root)}{top}");
+        ghdlSynthArguments.Add($"{GetLibraryPrefix(root, top)}{top}");
 
         var synth = await ExecuteGhdlAsync(ghdlSynthArguments, workingDirectory,
             "Running GHDL Synth...", AppState.Loading, true);
@@ -515,7 +506,7 @@ public class GhdlService
 
             List<string> ghdlRunArguments = ["-r"];
             ghdlRunArguments.AddRange(ghdlOptions);
-            ghdlRunArguments.Add($"{GetLibraryPrefixForToplevel(root)}{top}");
+            ghdlRunArguments.Add($"{GetLibraryPrefix(root, top)}{top}");
             ghdlRunArguments.Add(waveFormFileArgument);
             ghdlRunArguments.AddRange(simulatingOptions);
 

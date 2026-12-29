@@ -1,0 +1,4 @@
+<Project>
+    <Import Project="$(OneWareSourcePath)/src/OneWare.Plugin.Sdk/Sdk/Sdk.targets" Condition="'$(OneWareSourcePath)' != ''"/>
+    <Import Project="Sdk.targets" Sdk="OneWare.Plugin.Sdk" Condition="'$(OneWareSourcePath)' == ''"/>
+</Project>

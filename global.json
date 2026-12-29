@@ -1,0 +1,9 @@
+{
+  "sdk": {
+    "version": "11.0.100",
+    "rollForward": "latestFeature"
+  },
+  "msbuild-sdks": {
+    "OneWare.Plugin.Sdk": "2027.1.0"
+  }
+}

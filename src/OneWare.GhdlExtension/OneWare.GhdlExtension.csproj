@@ -1,13 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    
+
     <PropertyGroup>
-        <Version>1.0.8</Version>
-        <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
+        <Version>1.1.0</Version>
         <EnableDynamicLoading>true</EnableDynamicLoading>
-        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-        <SelfContained>false</SelfContained>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -27,21 +22,9 @@
         <None Include="..\..\package-icon.png" Pack="true" PackagePath="/" Visible="false" />
         <None Include="..\..\README.md" Pack="true" PackagePath="/" Visible="false" />
     </ItemGroup>
-    
+
     <ItemGroup>
-        <PackageReference Include="OneWare.Essentials" Version="1.0.32.1" Private="false" ExcludeAssets="runtime;Native" />
-        <PackageReference Include="OneWare.UniversalFpgaProjectSystem" Version="1.0.32.1" Private="false" ExcludeAssets="runtime;Native" />
+        <OneWareReference Include="OneWare.UniversalFpgaProjectSystem" />
     </ItemGroup>
 
-    <Target Name="GenerateCompatibilityFile" AfterTargets="Build">
-        <ItemGroup>
-            <FilteredDependencies Include="@(PackageReference)" Condition="'%(Private)' == 'false'" />
-        </ItemGroup>
-
-        <WriteLinesToFile
-                File="$(OutDir)compatibility.txt"
-                Lines="@(FilteredDependencies->'%(Identity) : %(Version)')"
-                Overwrite="true" />
-    </Target>
-    
 </Project>
