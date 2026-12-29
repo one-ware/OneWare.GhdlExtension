@@ -2,6 +2,7 @@ native_tools/
 bin/
 obj/
 /packages/
+OneWare.local.props
 riderModule.iml
 /_ReSharper.Caches/
 .idea

@@ -9,11 +9,11 @@
     <WrapPanel Classes="editor-bar-items">
         <StackPanel Classes="form-row">
             <TextBlock Text="Stop Time" ToolTip.Tip="Sets the time when the simulation is forced to stop" />
-            <TextBox Width="90" Watermark="10ms" Text="{Binding SimulationStopTime}" />
+            <TextBox Width="90" PlaceholderText="10ms" Text="{Binding SimulationStopTime}" />
         </StackPanel>
         <StackPanel Classes="form-row">
             <TextBlock Text="Format"
-                       ToolTip.Tip="Select the output format to use. VCD can be opened inside the IDE, while GHW and FST require GTKWave." />
+                       ToolTip.Tip="Select the output format to use. GHW also contains enumerations, records and arrays. VCD is shown while the simulation is running." />
             <ComboBox Width="80" ItemsSource="{Binding AvailableWaveOutputFormats}"
                       SelectedItem="{Binding WaveOutputFormat, Mode=TwoWay}" />
         </StackPanel>

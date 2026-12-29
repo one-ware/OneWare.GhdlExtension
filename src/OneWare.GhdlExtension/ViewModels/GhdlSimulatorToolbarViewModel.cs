@@ -4,7 +4,6 @@ using OneWare.Essentials.Services;
 using OneWare.UniversalFpgaProjectSystem.Context;
 using OneWare.UniversalFpgaProjectSystem.Models;
 using OneWare.UniversalFpgaProjectSystem.Services;
-using ReactiveUI;
 
 namespace OneWare.GhdlExtension.ViewModels;
 

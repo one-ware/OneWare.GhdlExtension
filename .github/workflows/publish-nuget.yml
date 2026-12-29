@@ -21,9 +21,9 @@ jobs:
       - uses: actions/checkout@v3
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.0.x
+          global-json-file: global.json
       
       # Create the NuGet packages in the folder from the environment variable NuGetDirectory
       - run: dotnet pack ./src/OneWare.GhdlExtension/OneWare.GhdlExtension.csproj --configuration Release --output ${{ env.NuGetDirectory }}

@@ -6,36 +6,28 @@ on:
     types:
       - published
 
+env:
+  PROJECT: src/OneWare.GhdlExtension/OneWare.GhdlExtension.csproj
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v3
-        with:
-          submodules: recursive
+      - uses: actions/checkout@v7
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.0.x
+          global-json-file: global.json
       - name: Get Version
-        uses: kzrnm/get-net-sdk-project-versions-action@v1.3.0
         id: get-version
-        with:
-          proj-path: src/OneWare.GhdlExtension/OneWare.GhdlExtension.csproj
+        run: echo "version=$(dotnet msbuild "$PROJECT" -getProperty:Version)" >> "$GITHUB_OUTPUT"
+      # Writes the zip, oneware-plugin.json and compatibility.txt, which the OneWare package manager downloads.
       - name: Build
-        run: dotnet build src/OneWare.GhdlExtension/OneWare.GhdlExtension.csproj -c Release -o publish
-      - name: Compress
-        uses: thedoctor0/zip-release@0.7.1
+        run: dotnet build "$PROJECT" -c Release -t:PackPlugin -p:PluginPackageDirectory="$GITHUB_WORKSPACE/plugin/"
+      - uses: ncipollo/release-action@v1.21.0
         with:
-          type: 'zip'
-          filename: ../OneWare.GhdlExtension_${{steps.get-version.outputs.version}}_all.zip
-          directory: ./publish
-      - name: Debug
-        run: ls
-      - uses: ncipollo/release-action@v1.14.0
-        with:
-          artifacts: "OneWare.GhdlExtension_${{steps.get-version.outputs.version}}_all.zip,./publish/compatibility.txt"
-          tag: ${{steps.get-version.outputs.version}}
+          artifacts: "plugin/*"
+          tag: ${{ steps.get-version.outputs.version }}
           allowUpdates: true
